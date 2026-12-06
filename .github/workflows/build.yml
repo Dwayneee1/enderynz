@@ -27,9 +27,19 @@ jobs:
             zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev \
             libssl-dev build-essential ccache
 
-      - name: Install Buildozer 
-      
+      - name: Install Buildozer
         run: pip install "git+https://github.com/kivy/buildozer.git" "cython<3" virtualenv setuptools
+
+      - name: Prepare Android SDK
+        run: |
+          SDK=/usr/local/lib/android/sdk
+          ls $SDK/build-tools $SDK/platforms $SDK/cmdline-tools
+          sudo mkdir -p $SDK/tools/bin
+          sudo tee $SDK/tools/bin/sdkmanager >/dev/null <<EOF
+          #!/bin/bash
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "\$@" || true
+          EOF
+          sudo chmod +x $SDK/tools/bin/sdkmanager
 
       - name: Build debug APK
         run: buildozer -v android debug
